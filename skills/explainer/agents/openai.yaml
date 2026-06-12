@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Explainer"
+  short_description: "Create aligned paper explainer webpages"
+  default_prompt: "Use $explainer to turn this paper into an aligned, low-cognitive-load explainer webpage."

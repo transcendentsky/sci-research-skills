@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillOpt 论文解读</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --paper: #ffffff;
+      --ink: #1b2328;
+      --muted: #5b6770;
+      --line: #d9dee4;
+      --teal: #0f766e;
+      --amber: #a35c00;
+      --violet: #6d4aff;
+      --red: #b42318;
+      --green-soft: #e8f5f1;
+      --amber-soft: #fff4df;
+      --violet-soft: #f0edff;
+      --red-soft: #fff0ed;
+      --shadow: 0 12px 28px rgba(23, 31, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      line-height: 1.58;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .side-nav {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      padding: 28px 20px;
+      border-right: 1px solid var(--line);
+      background: #ffffff;
+      overflow-y: auto;
+    }
+
+    .nav-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .side-nav a {
+      display: block;
+      padding: 8px 10px;
+      margin: 2px 0;
+      border-radius: 6px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .side-nav a:hover {
+      background: var(--green-soft);
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    .page {
+      min-width: 0;
+    }
+
+    header {
+      min-height: 92vh;
+      display: grid;
+      align-content: center;
+      padding: 56px min(6vw, 72px) 32px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 1020px;
+      margin: 0;
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      max-width: 980px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .thesis {
+      max-width: 980px;
+      margin: 30px 0 0;
+      padding: 22px 24px;
+      border-left: 6px solid var(--teal);
+      background: var(--green-soft);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      max-width: 1040px;
+      margin: 28px 0 0;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .metric b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 24px;
+      color: var(--teal);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      padding: 0;
+    }
+
+    section {
+      padding: 46px min(6vw, 72px);
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      scroll-margin-top: 12px;
+    }
+
+    section:nth-of-type(even) {
+      background: #fbfcfd;
+    }
+
+    .section-kicker {
+      margin: 0 0 6px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    p {
+      max-width: 920px;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      max-width: 940px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .source {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      max-width: 1120px;
+    }
+
+    .note {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .note strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .note.problem {
+      border-left: 5px solid var(--red);
+      background: var(--red-soft);
+    }
+
+    .note.value {
+      border-left: 5px solid var(--teal);
+      background: var(--green-soft);
+    }
+
+    .note.warn {
+      border-left: 5px solid var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .table-wrap {
+      max-width: 1180px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef5f4;
+      color: #243034;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .innovation-table {
+      min-width: 1120px;
+    }
+
+    .gain {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--green-soft);
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .pipeline {
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      margin: 16px 0;
+    }
+
+    .pipe-node {
+      position: relative;
+      min-height: 140px;
+      padding: 14px 14px 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .pipe-node:not(:last-child)::after {
+      content: ">";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      text-align: center;
+      line-height: 20px;
+      font-size: 13px;
+      z-index: 1;
+    }
+
+    .pipe-node b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--teal);
+      font-size: 16px;
+    }
+
+    .pipe-node span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .analogy {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 960px;
+      margin-top: 18px;
+    }
+
+    .analogy div {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--violet-soft);
+    }
+
+    .bullets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 1120px;
+      margin-top: 12px;
+    }
+
+    .bullet {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .bullet b {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .compact-list {
+      max-width: 920px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .compact-list li {
+      margin: 8px 0;
+    }
+
+    footer {
+      padding: 36px min(6vw, 72px);
+      background: #1b2328;
+      color: #f3f5f6;
+    }
+
+    footer p,
+    footer li {
+      color: #d9dee4;
+    }
+
+    footer a {
+      color: #8de3d8;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        display: block;
+      }
+
+      .side-nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        height: auto;
+        padding: 10px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      .side-nav a {
+        display: inline-block;
+        margin-right: 4px;
+      }
+
+      header {
+        min-height: 88vh;
+        padding: 36px 18px 28px;
+      }
+
+      section,
+      footer {
+        padding: 36px 18px;
+      }
+
+      .quick-grid,
+      .two-col,
+      .bullets,
+      .analogy {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .pipe-node:not(:last-child)::after {
+        right: 50%;
+        top: auto;
+        bottom: -10px;
+        transform: translateX(50%) rotate(90deg);
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      .thesis {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="side-nav" aria-label="论文解读导航">
+      <p class="nav-title">SkillOpt 解读</p>
+      <a href="#one-line">一句话</a>
+      <a href="#motivation">动机</a>
+      <a href="#innovation">创新</a>
+      <a href="#method">方法</a>
+      <a href="#setup">实验</a>
+      <a href="#results">结果</a>
+      <a href="#limits">局限</a>
+      <a href="#takeaways">复盘</a>
+    </nav>
+
+    <div class="page">
+      <header>
+        <p class="eyebrow">Paper Explainer · arXiv:2605.23904v2 · May 2026</p>
+        <h1>SkillOpt: Executive Strategy for Self-Evolving Agent Skills</h1>
+        <p class="meta">Yifan Yang, Ziyang Gong, Weiquan Huang, Qihao Yang, Ziwei Zhou, Zisu Huang, Yan Li, Xuemei Gao, Qi Dai, Bei Liu, Kai Qiu, Yuqing Yang, Dongdong Chen, Xue Yang, Chong Luo · Microsoft / Shanghai Jiao Tong University / Tongji University / Fudan University</p>
+        <div class="thesis">这篇论文把 agent skill 当成“可训练的外部状态”，用验证门控的文本编辑循环稳定优化它，而不是靠一次性手写或无限自我改写。</div>
+        <div class="tag-row" aria-label="论文标签">
+          <span class="tag">Agent Skill 优化</span>
+          <span class="tag">文本空间训练</span>
+          <span class="tag">验证集门控</span>
+          <span class="tag">52/52 单元最佳或并列最佳</span>
+          <span class="tag">零部署期额外模型调用</span>
+        </div>
+        <div class="quick-grid">
+          <div class="metric"><b>6</b><span>覆盖 QA、表格、文档、数学、具身决策等基准</span></div>
+          <div class="metric"><b>7</b><span>目标模型，从 GPT 到 Qwen 小模型</span></div>
+          <div class="metric"><b>3</b><span>执行模式：direct chat、Codex、Claude Code</span></div>
+          <div class="metric"><b>1-4</b><span>每个最终 skill 只接受少量有效编辑</span></div>
+        </div>
+      </header>
+
+      <main>
+        <section id="one-line">
+          <p class="section-kicker">01 · 一句话结论</p>
+          <h2>SkillOpt 让 skill 像模型权重一样被训练，但部署时仍只是一个小文本文件。</h2>
+          <p class="lead">它把执行轨迹变成受限的 add/delete/replace 编辑，用 held-out selection gate 只接受能提升验证分数的版本，最终导出紧凑的 `best_skill.md`。</p>
+          <span class="source">证据：摘要、第 3 节、第 5 节；PDF 第 1、4-6、16 页。</span>
+        </section>
+
+        <section id="motivation">
+          <p class="section-kicker">02 · 背景与研究动机</p>
+          <h2>问题不是模型不会推理，而是 agent 的“过程知识”缺少稳定训练机制。</h2>
+          <div class="two-col">
+            <div class="note problem">
+              <strong>现有痛点</strong>
+              手写 skill、一次性 LLM 生成 skill、松散自我修订，都不能稳定保证比起点更好，也缺少像深度学习优化器那样的步长、验证和历史控制。
+            </div>
+            <div class="note value">
+              <strong>本文切入</strong>
+              将 skill 文档视为 frozen agent 的外部可训练状态，通过执行反馈持续优化，而不改模型权重、不改执行 harness。
+            </div>
+            <div class="note warn">
+              <strong>关键需求</strong>
+              优化过程必须可控、可审计、可迁移；否则 skill 会被一次大改写带偏，或者把局部失败硬编码进规则。
+            </div>
+            <div class="note">
+              <strong>目标价值</strong>
+              训练一次得到可读、可复用的 skill artifact；部署时只增加一段文本，不增加优化器调用。
+            </div>
+          </div>
+          <span class="source">证据：Introduction、Related Work、第 3 节；PDF 第 1-6 页。</span>
+        </section>
+
+        <section id="innovation">
+          <p class="section-kicker">03 · 核心创新点</p>
+          <h2>它把“改提示词”拆成可控优化步骤。</h2>
+          <div class="table-wrap">
+            <table class="innovation-table">
+              <thead>
+                <tr>
+                  <th>过往做法</th>
+                  <th>过去做法的问题</th>
+                  <th>本文做法</th>
+                  <th>核心收益</th>
+                  <th>具体指标提升</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>手写或一次性生成 skill。</td>
+                  <td>无法根据真实失败轨迹修正；好坏高度依赖初始撰写质量。</td>
+                  <td>从 scored rollouts 中抽取成功/失败证据，反复提出结构化编辑。</td>
+                  <td>skill 能根据真实任务失败持续更新。</td>
+                  <td><span class="gain">GPT–5.5 direct chat 平均 58.8 → 82.3，+23.5 points</span></td>
+                </tr>
+                <tr>
+                  <td>无约束重写 skill。</td>
+                  <td>语义跳跃大，可能擦掉已有有效规则，引入冲突规则或局部过拟合。</td>
+                  <td>使用文本学习率预算，限制每步最多应用 Lt 个编辑。</td>
+                  <td>保留有效规则，降低局部过拟合和规则冲突。</td>
+                  <td><span class="gain">有 lr 默认：SearchQA 87.1、Spreadsheet 77.5、LiveMath 61.3；无 lr：84.6、75.7、57.3</span></td>
+                </tr>
+                <tr>
+                  <td>看到失败就直接改。</td>
+                  <td>看似合理的诊断可能降低目标模型真实性能，坏规则会累积。</td>
+                  <td>candidate skill 只在 held-out selection split 上严格提升时接受。</td>
+                  <td>把自我修订变成 propose-and-test 优化。</td>
+                  <td><span class="gain">52/52 个评估 cell 最佳或并列最佳</span></td>
+                </tr>
+                <tr>
+                  <td>失败编辑被丢弃。</td>
+                  <td>优化器无法记住哪些编辑已经被验证为有害，容易重复试错。</td>
+                  <td>rejected-edit buffer 记录失败模式和导致分数下降的编辑。</td>
+                  <td>让后续 optimizer 避免重复踩坑。</td>
+                  <td><span class="gain">去掉 buffer：SearchQA 87.1 → 85.5；Spreadsheet 77.5 → 72.9；LiveMath 61.3 → 58.9</span></td>
+                </tr>
+                <tr>
+                  <td>每步只看当前 batch。</td>
+                  <td>短期 batch 噪声会遮蔽跨 epoch 的稳定规律，难以处理长期回归。</td>
+                  <td>epoch-wise slow/meta update 总结跨 epoch 的稳定趋势。</td>
+                  <td>长期经验留在训练侧，部署 skill 仍保持紧凑。</td>
+                  <td><span class="gain">去掉 meta skill 和 slow update：Spreadsheet 77.5 → 55.0</span></td>
+                </tr>
+                <tr>
+                  <td>把所有反思都塞进最终 prompt。</td>
+                  <td>最终 artifact 变长、难审计，部署时上下文成本上升。</td>
+                  <td>只导出验证通过的 best_skill.md，optimizer-side meta 不随部署发送。</td>
+                  <td>部署 artifact 短、可读、可迁移；训练成本与推理成本分离。</td>
+                  <td><span class="gain">final skill 379-1,995 tokens；仅 1-4 个 accepted edits</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <span class="source">证据：Figure 1、Figure 2、Table 1、Table 3、Table 6、第 3.2-3.6 节；PDF 第 2、4-8、14-15 页。</span>
+        </section>
+
+        <section id="method">
+          <p class="section-kicker">04 · 方法或模型框架</p>
+          <h2>SkillOpt 的主循环：执行、反思、编辑、验证、沉淀。</h2>
+          <figure class="pipeline" aria-label="SkillOpt 方法流程">
+            <div class="pipe-node">
+              <b>1. Rollout</b>
+              <span>冻结目标模型 M，在训练任务上带当前 skill 执行，记录轨迹、工具调用、反馈和分数。</span>
+            </div>
+            <div class="pipe-node">
+              <b>2. Reflection</b>
+              <span>优化器模型把成功/失败轨迹分成 minibatch，提炼可复用错误和成功模式。</span>
+            </div>
+            <div class="pipe-node">
+              <b>3. Edits</b>
+              <span>生成 add / delete / replace 编辑，先合并去重，再按预期效用排序。</span>
+            </div>
+            <div class="pipe-node">
+              <b>4. Gate</b>
+              <span>用 selection split 测候选 skill；只有严格提升才接受，平局也拒绝。</span>
+            </div>
+            <div class="pipe-node">
+              <b>5. Export</b>
+              <span>保留 best_skill.md；部署时只给目标 agent 这个紧凑文本 skill。</span>
+            </div>
+          </figure>
+
+          <h3>深度学习类比</h3>
+          <div class="analogy">
+            <div><strong>参数</strong> → skill document</div>
+            <div><strong>梯度方向</strong> → trajectory-derived edit direction</div>
+            <div><strong>学习率</strong> → textual edit budget Lt</div>
+            <div><strong>验证集</strong> → held-out selection gate</div>
+          </div>
+          <p>这里的“学习率”是直观比喻：不是梯度数值，而是每次允许 skill 移动多远。</p>
+          <span class="source">证据：Figure 1、第 3.1-3.7 节、Algorithm 1；PDF 第 2、4-6、21-22 页。</span>
+        </section>
+
+        <section id="setup">
+          <p class="section-kicker">05 · 实验设置与核心变量</p>
+          <h2>实验覆盖面大，变量设计集中在“skill 优化是否稳定有效”。</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>设置</th>
+                  <th>为什么重要</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>基准</td>
+                  <td>SearchQA、SpreadsheetBench、OfficeQA、DocVQA、LiveMathematicianBench、ALFWorld。</td>
+                  <td>覆盖事实 QA、表格工具、文档、多模态、数学、具身决策。</td>
+                </tr>
+                <tr>
+                  <td>模型</td>
+                  <td>GPT–5.5、GPT–5.4、GPT–5.4-mini、GPT–5.4-nano、GPT–5.2、Qwen3.5–4B、Qwen3.6–35B-A3B。</td>
+                  <td>验证是否只对 frontier-scale 模型有效。</td>
+                </tr>
+                <tr>
+                  <td>执行模式</td>
+                  <td>direct chat、Codex harness、Claude Code harness。</td>
+                  <td>验证 skill artifact 是否跨工具执行环境稳定。</td>
+                </tr>
+                <tr>
+                  <td>主要基线</td>
+                  <td>No skill、Human skill、LLM skill、Trace2Skill、TextGrad、GEPA、EvoSkill。</td>
+                  <td>覆盖无适配、人工规则、一次性生成、提示词优化、skill 演化。</td>
+                </tr>
+                <tr>
+                  <td>默认优化超参</td>
+                  <td>4 epochs；rollout batch 40；reflection minibatch 8；Lt=4；cosine decay；selection gate 严格提升；slow update 20 sampled tasks。</td>
+                  <td>让训练过程有批量证据、步长约束和验证门槛。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <span class="source">证据：Experiments、Default optimizer hyperparameters、Appendix C；PDF 第 6-8、20 页。</span>
+        </section>
+
+        <section id="results">
+          <p class="section-kicker">06 · 关键实验结论</p>
+          <h2>结果核心：SkillOpt 在所有评估单元中最佳或并列最佳。</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>结论</th>
+                  <th>具体数据</th>
+                  <th>解释</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>全表支配</td>
+                  <td>52/52 个 (model, benchmark, harness) cell 最佳或并列最佳。</td>
+                  <td>论文主张 SkillOpt 在不同模型和执行模式下都稳定强于对照。</td>
+                </tr>
+                <tr>
+                  <td>GPT–5.5 direct chat 平均提升</td>
+                  <td>58.8 → 82.3，绝对提升 +23.5 points。</td>
+                  <td>不改权重，仅靠优化 skill artifact 带来大幅提升。</td>
+                </tr>
+                <tr>
+                  <td>程序性任务收益最大</td>
+                  <td>SpreadsheetBench 41.8 → 80.7；OfficeQA 33.1 → 72.1；LiveMath 37.6 → 66.9。</td>
+                  <td>工具使用、格式约束、证据绑定这类“过程纪律”最适合写入 skill。</td>
+                </tr>
+                <tr>
+                  <td>工具执行环境仍有效</td>
+                  <td>Codex harness 平均 +24.8；Claude Code harness 平均 +19.1。</td>
+                  <td>同一优化接口可进入 agentic loop，不只适合单轮聊天。</td>
+                </tr>
+                <tr>
+                  <td>迁移为正</td>
+                  <td>Codex → Claude Code 的 SpreadsheetBench transfer：22.1 → 81.8，+59.7；OlympiadBench → Omni-MATH 三个模型均为正提升。</td>
+                  <td>学到的是可迁移程序规则，不是只记训练样本。</td>
+                </tr>
+                <tr>
+                  <td>消融支持设计</td>
+                  <td>去掉 rejected buffer：SearchQA 87.1 → 85.5，Spreadsheet 77.5 → 72.9，LiveMath 61.3 → 58.9；去掉 meta skill 和 slow update：Spreadsheet 77.5 → 55.0。</td>
+                  <td>负反馈和跨 epoch 稳定信息对训练有实际贡献。</td>
+                </tr>
+                <tr>
+                  <td>最终 artifact 很小</td>
+                  <td>final skill 长度 379 到 1,995 tokens，中位数约 920 tokens；接受编辑数 1 到 4。</td>
+                  <td>输出不是反思日志堆积，而是短、可读、可审计的规则集合。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <span class="source">证据：Table 1、Table 3、Table 4、Table 6、第 4.1-4.4 节；PDF 第 7-15 页。</span>
+        </section>
+
+        <section id="limits">
+          <p class="section-kicker">07 · 局限与未来方向</p>
+          <h2>它很适合有自动评分的任务，不天然解决开放式质量判断。</h2>
+          <div class="bullets">
+            <div class="bullet">
+              <b>依赖可靠反馈</b>
+              需要 scored trajectories 和 held-out selection split；开放式、主观、多维任务可能需要更强的人评或模型评估。
+            </div>
+            <div class="bullet">
+              <b>训练成本前置</b>
+              部署时很轻，但训练 skill 要跑 rollout 并调用 optimizer model；一次性任务未必划算。
+            </div>
+            <div class="bullet">
+              <b>单 skill 边界</b>
+              本文优化单个 portable skill；高度异构领域可能需要 skill library，而不是一个文档解决全部流程。
+            </div>
+            <div class="bullet">
+              <b>迁移仍需验证</b>
+              skill 会携带训练分布的领域启发；迁移到差异很大的模型、harness 或任务前仍要 held-out evaluation。
+            </div>
+            <div class="bullet">
+              <b>未来扩展</b>
+              论文提出可延伸到 skill libraries、跨 benchmark 复用 optimizer-side meta skills、开放式任务的偏好/无奖励验证门。
+            </div>
+            <div class="bullet">
+              <b>适用判断</b>
+              当任务有明确评分、可重复执行、规则可复用时，SkillOpt 的收益最清晰。
+            </div>
+          </div>
+          <span class="source">证据：Appendix B Limitations、Conclusion Outlook；PDF 第 16、20 页。</span>
+        </section>
+
+        <section id="takeaways">
+          <p class="section-kicker">08 · 精读复盘与可迁移启发</p>
+          <h2>这篇论文最值得复用的不是某个数值，而是“把提示工程变成工程化训练”的框架。</h2>
+          <ul class="compact-list">
+            <li><strong>对 skill 设计：</strong>不要只写“原则”，要让 skill 能接收失败反馈、形成小步修改、并用验证样例筛掉坏规则。</li>
+            <li><strong>对 agent 产品：</strong>如果部署模型不能改权重，可以把可训练边界放在外部文本状态、工具策略和输出协议上。</li>
+            <li><strong>对科研复现：</strong>关键不只是报告平均分，还要报告 selection gate、拒绝编辑、接受编辑数和 artifact 长度。</li>
+            <li><strong>对你的 explainer skill：</strong>它本身也可以借鉴 SkillOpt：用真实论文解读任务积累失败样例，再小步改 `SKILL.md`，不要一次性大改。</li>
+            <li><strong>可迁移场景：</strong>文档问答、表格自动化、代码代理、科研工作流、客服技术支持等有明确验收标准的 agent 流程。</li>
+          </ul>
+          <span class="source">证据：第 4.4 节、Figure 4、Conclusion；PDF 第 14-16 页。</span>
+        </section>
+      </main>
+
+      <footer>
+        <h2>证据地图</h2>
+        <p>本页基于本地 PDF：<a href="../2605.23904v2.pdf">D:\Documents\My_work\Projects\sci-research-skills\2605.23904v2.pdf</a>。</p>
+        <ul class="compact-list">
+          <li>题名、作者、摘要与 headline 结果：PDF 第 1 页。</li>
+          <li>方法流程：Figure 1、Figure 2、第 3.1-3.7 节，PDF 第 2、4-6 页。</li>
+          <li>主结果：Table 1 与第 4.1 节，PDF 第 7、10-11 页。</li>
+          <li>消融与默认超参：Table 3、Default optimizer hyperparameters，PDF 第 8 页。</li>
+          <li>迁移结果：Table 4，PDF 第 9 页。</li>
+          <li>compactness、edit economy、cost：Table 6、第 4.4 节，PDF 第 14-15 页。</li>
+          <li>局限：Appendix B，PDF 第 20 页。</li>
+        </ul>
+        <p>未明确项：该 PDF 抽取文本中未显示正式会议/期刊 venue；本页按 arXiv 预印本处理。</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
